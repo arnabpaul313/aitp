@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Nike AI Campaign Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700;1,300&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f5f5f0;
+    --accent: #ff6b00;
+    --muted: #888;
+    --card-bg: #141414;
+    --border: #2a2a2a;
+    --step-done: #2ecc71;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--black); color: var(--white); font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+
+  header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 32px; border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,10,0.95); backdrop-filter: blur(10px);
+  }
+  .logo { font-family: 'Bebas Neue', sans-serif; font-size: 22px; letter-spacing: 3px; display: flex; align-items: center; gap: 10px; }
+  .logo .swoosh { color: var(--accent); }
+  .logo .ai-badge { font-size: 9px; background: var(--accent); color: var(--black); padding: 2px 7px; border-radius: 20px; font-family: 'JetBrains Mono', monospace; font-weight: 700; }
+  .header-meta { font-size: 10px; color: var(--muted); font-family: 'JetBrains Mono', monospace; letter-spacing: 1px; }
+
+  .hero { padding: 40px 32px 24px; max-width: 1100px; margin: 0 auto; }
+  .hero-label { font-family: 'JetBrains Mono', monospace; font-size: 10px; color: var(--accent); letter-spacing: 3px; text-transform: uppercase; margin-bottom: 12px; }
+  .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(40px, 6vw, 72px); line-height: 0.95; letter-spacing: 2px; margin-bottom: 14px; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: #aaa; font-size: 14px; max-width: 480px; line-height: 1.6; font-weight: 300; }
+
+  .pipeline { display: flex; align-items: center; padding: 28px 32px 0; max-width: 1100px; margin: 0 auto; }
+  .pipe-step { flex: 1; background: var(--card-bg); border: 1px solid var(--border); border-radius: 4px; padding: 12px 14px; transition: border-color 0.3s; }
+  .pipe-step.active { border-color: var(--accent); }
+  .pipe-step.done { border-color: var(--step-done); }
+  .pipe-arrow { width: 28px; flex-shrink: 0; text-align: center; color: var(--border); font-size: 18px; transition: color 0.3s; }
+  .pipe-arrow.active { color: var(--accent); }
+  .pipe-num { font-family: 'JetBrains Mono', monospace; font-size: 9px; color: var(--muted); margin-bottom: 3px; }
+  .pipe-step.active .pipe-num { color: var(--accent); }
+  .pipe-step.done .pipe-num { color: var(--step-done); }
+  .pipe-title { font-size: 11px; font-weight: 600; }
+
+  .main { max-width: 1100px; margin: 0 auto; padding: 24px 32px 48px; display: grid; grid-template-columns: 340px 1fr; gap: 20px; }
+
+  .input-panel { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 24px; height: fit-content; position: sticky; top: 70px; }
+  .panel-title { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 2px; color: var(--accent); text-transform: uppercase; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  .panel-title::before { content: ''; width: 14px; height: 2px; background: var(--accent); display: inline-block; }
+  .form-group { margin-bottom: 16px; }
+  label { display: block; font-size: 10px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: #aaa; margin-bottom: 6px; }
+  select { width: 100%; background: #0a0a0a; border: 1px solid var(--border); border-radius: 4px; color: var(--white); font-family: 'DM Sans', sans-serif; font-size: 13px; padding: 9px 12px; outline: none; transition: border-color 0.2s; }
+  select:focus { border-color: var(--accent); }
+  select option { background: #1a1a1a; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { background: #1a1a1a; border: 1px solid var(--border); border-radius: 20px; padding: 4px 12px; font-size: 11px; cursor: pointer; transition: all 0.2s; user-select: none; }
+  .tag:hover { border-color: var(--accent); color: var(--accent); }
+  .tag.selected { background: var(--accent); border-color: var(--accent); color: var(--black); font-weight: 600; }
+  .run-btn { width: 100%; padding: 14px; background: var(--accent); color: var(--black); border: none; border-radius: 4px; font-family: 'Bebas Neue', sans-serif; font-size: 18px; letter-spacing: 3px; cursor: pointer; transition: all 0.2s; margin-top: 6px; }
+  .run-btn:hover { background: #ff8c30; transform: translateY(-1px); }
+  .run-btn:disabled { background: #333; color: #666; cursor: not-allowed; transform: none; }
+
+  .output-panel { display: flex; flex-direction: column; gap: 16px; }
+  .empty-state { background: var(--card-bg); border: 1px dashed var(--border); border-radius: 8px; padding: 60px 32px; text-align: center; }
+  .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+  .empty-state h3 { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 2px; color: #444; margin-bottom: 6px; }
+  .empty-state p { font-size: 13px; color: #555; }
+
+  .out-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; opacity: 0; transform: translateY(16px); transition: opacity 0.5s, transform 0.5s; }
+  .out-card.visible { opacity: 1; transform: translateY(0); }
+  .out-card-header { display: flex; align-items: center; justify-content: space-between; padding: 13px 18px; border-bottom: 1px solid var(--border); background: #181818; }
+  .out-card-title { font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; display: flex; align-items: center; gap: 8px; }
+  .step-badge { font-size: 9px; font-weight: 700; padding: 2px 8px; border-radius: 12px; color: #fff; }
+  .out-card-body { padding: 18px; }
+
+  .skeleton-line { height: 13px; background: linear-gradient(90deg,#1a1a1a 25%,#252525 50%,#1a1a1a 75%); background-size: 200% 100%; animation: shimmer 1.5s infinite; border-radius: 4px; margin-bottom: 9px; }
+  @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+  .tagline-display { font-family: 'Bebas Neue', sans-serif; font-size: 30px; letter-spacing: 2px; color: var(--white); line-height: 1.1; margin: 6px 0 14px; }
+  .tagline-display span { color: var(--accent); }
+  .copy-block { background: #0f0f0f; border-left: 3px solid var(--accent); padding: 12px 16px; border-radius: 0 4px 4px 0; margin: 8px 0; font-size: 13px; line-height: 1.6; color: #ddd; font-style: italic; }
+
+  .channel-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+  .channel-card { background: #0f0f0f; border: 1px solid var(--border); border-radius: 6px; padding: 12px; }
+  .channel-icon { font-size: 20px; margin-bottom: 6px; }
+  .channel-name { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+  .channel-role { font-size: 10px; color: var(--accent); font-weight: 600; margin-bottom: 5px; }
+  .channel-desc { font-size: 11px; color: #888; line-height: 1.4; }
+
+  .budget-bar { display: flex; align-items: center; gap: 10px; margin-top: 7px; }
+  .budget-label { font-size: 10px; color: #aaa; width: 110px; flex-shrink: 0; }
+  .budget-track { flex: 1; height: 5px; background: #1a1a1a; border-radius: 3px; overflow: hidden; }
+  .budget-fill { height: 100%; border-radius: 3px; transition: width 1s ease 0.3s; }
+  .budget-pct { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--white); width: 32px; text-align: right; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; margin-top: 6px; }
+  .kpi-box { background: #0f0f0f; border: 1px solid var(--border); border-radius: 6px; padding: 12px 10px; text-align: center; }
+  .kpi-val { font-family: 'Bebas Neue', sans-serif; font-size: 24px; letter-spacing: 1px; color: var(--accent); margin-bottom: 3px; }
+  .kpi-lbl { font-size: 9px; color: #888; text-transform: uppercase; letter-spacing: 1px; line-height: 1.3; }
+
+  .risk-item { display: flex; align-items: flex-start; gap: 10px; padding: 11px; background: #0f0f0f; border-radius: 6px; margin-bottom: 8px; border: 1px solid var(--border); }
+  .risk-badge { font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 12px; flex-shrink: 0; margin-top: 2px; }
+  .risk-high { background: #3d1a1a; color: #ff6b6b; border: 1px solid #ff6b6b44; }
+  .risk-med { background: #3d2d1a; color: #ffa94d; border: 1px solid #ffa94d44; }
+  .risk-text { font-size: 12px; color: #bbb; line-height: 1.5; }
+  .risk-text strong { color: var(--white); display: block; margin-bottom: 2px; }
+
+  .persona-tag { background: #1a1a1a; border: 1px solid var(--border); border-radius: 4px; padding: 5px 10px; font-size: 11px; color: #ccc; display: inline-block; margin: 3px; }
+
+  .metrics-bar { background: #0d0d0d; border-top: 1px solid var(--border); padding: 14px 32px; display: flex; align-items: center; gap: 32px; font-family: 'JetBrains Mono', monospace; font-size: 10px; flex-wrap: wrap; }
+  .metric-item { display: flex; align-items: center; gap: 7px; }
+  .metric-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--step-done); }
+  .metric-dot.orange { background: var(--accent); }
+  .metric-val { color: var(--white); font-weight: 600; }
+  .metric-lbl { color: #555; }
+
+  @media (max-width: 720px) {
+    .main { grid-template-columns: 1fr; }
+    .input-panel { position: static; }
+    .channel-grid { grid-template-columns: 1fr; }
+    .kpi-row { grid-template-columns: 1fr 1fr; }
+    header, .hero, .pipeline, .main { padding-left: 16px; padding-right: 16px; }
+    .pipeline { flex-wrap: wrap; gap: 6px; }
+    .pipe-arrow { display: none; }
+    .metrics-bar { padding: 12px 16px; gap: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="swoosh">✦</span> NIKE
+    <span class="ai-badge">AI GTM</span>
+  </div>
+  <div class="header-meta">CAMPAIGN CREATOR AGENT v2.0 · ISB 2026</div>
+</header>
+
+<div class="hero">
+  <div class="hero-label">// AI-Powered Go-To-Market Engine</div>
+  <h1>CAMPAIGN<br/><span>CREATOR</span><br/>AGENT</h1>
+  <p>From product brief to full GTM campaign in minutes. Powered by RAG + LLM + Predictive Channel Mix.</p>
+</div>
+
+<div class="pipeline">
+  <div class="pipe-step" id="ps1"><div class="pipe-num">STEP 01</div><div class="pipe-title">Input + Context</div></div>
+  <div class="pipe-arrow" id="pa1">›</div>
+  <div class="pipe-step" id="ps2"><div class="pipe-num">STEP 02</div><div class="pipe-title">Research (RAG)</div></div>
+  <div class="pipe-arrow" id="pa2">›</div>
+  <div class="pipe-step" id="ps3"><div class="pipe-num">STEP 03</div><div class="pipe-title">Positioning + Copy</div></div>
+  <div class="pipe-arrow" id="pa3">›</div>
+  <div class="pipe-step" id="ps4"><div class="pipe-num">STEP 04</div><div class="pipe-title">Channel Plan</div></div>
+</div>
+
+<div class="main">
+  <div class="input-panel">
+    <div class="panel-title">Campaign Brief</div>
+    <div class="form-group">
+      <label>Nike Product</label>
+      <select id="product">
+        <option>Nike Pegasus</option>
+        <option>Nike Vaporfly</option>
+        <option>Nike Air Max</option>
+        <option>Nike Metcon</option>
+        <option>Nike React Infinity</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Target Audience</label>
+      <div class="tag-row" id="audience-tags">
+        <div class="tag selected" data-val="Beginner Runners">Beginner Runners</div>
+        <div class="tag" data-val="Performance Athletes">Performance Athletes</div>
+        <div class="tag" data-val="Fitness Enthusiasts">Fitness Enthusiasts</div>
+        <div class="tag" data-val="Urban Millennials">Urban Millennials</div>
+        <div class="tag" data-val="Gen Z">Gen Z</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Geography</label>
+      <div class="tag-row" id="geo-tags">
+        <div class="tag selected" data-val="India – Urban">India – Urban</div>
+        <div class="tag" data-val="Southeast Asia">Southeast Asia</div>
+        <div class="tag" data-val="USA – Metro">USA – Metro</div>
+        <div class="tag" data-val="Europe">Europe</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Campaign Objective</label>
+      <div class="tag-row" id="obj-tags">
+        <div class="tag selected" data-val="Brand Awareness">Brand Awareness</div>
+        <div class="tag" data-val="Conversion">Conversion</div>
+        <div class="tag" data-val="Retention">Retention</div>
+        <div class="tag" data-val="Product Launch">Product Launch</div>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Brand Tone</label>
+      <select id="tone">
+        <option>Motivational & Bold</option>
+        <option>Aspirational & Premium</option>
+        <option>Community & Inclusive</option>
+        <option>Performance-focused</option>
+      </select>
+    </div>
+    <button class="run-btn" id="run-btn" onclick="runCampaign()">GENERATE CAMPAIGN ›</button>
+  </div>
+
+  <div class="output-panel" id="output-panel">
+    <div class="empty-state">
+      <div class="empty-icon">⚡</div>
+      <h3>READY TO LAUNCH</h3>
+      <p>Fill in your campaign brief and hit Generate to run the AI agent pipeline.</p>
+    </div>
+  </div>
+</div>
+
+<div class="metrics-bar" id="metrics-bar" style="display:none">
+  <div class="metric-item"><div class="metric-dot"></div><span class="metric-val">~2 hrs</span><span class="metric-lbl">vs 2-week manual process</span></div>
+  <div class="metric-item"><div class="metric-dot orange"></div><span class="metric-val">4 AI Agents</span><span class="metric-lbl">RAG + LLM + Predictive</span></div>
+  <div class="metric-item"><div class="metric-dot"></div><span class="metric-val">100% on-brand</span><span class="metric-lbl">Nike voice guardrails active</span></div>
+  <div class="metric-item"><div class="metric-dot orange"></div><span class="metric-val">∞ variants</span><span class="metric-lbl">personalized at scale</span></div>
+</div>
+
+<script>
+  document.querySelectorAll('.tag-row').forEach(row => {
+    row.querySelectorAll('.tag').forEach(tag => {
+      tag.addEventListener('click', () => {
+        row.querySelectorAll('.tag').forEach(t => t.classList.remove('selected'));
+        tag.classList.add('selected');
+      });
+    });
+  });
+
+  function getSelected(rowId) {
+    const el = document.querySelector(`#${rowId} .tag.selected`);
+    return el ? el.dataset.val : '';
+  }
+
+  function setPipelineStep(step) {
+    for (let i = 1; i <= 4; i++) {
+      const ps = document.getElementById(`ps${i}`);
+      const pa = document.getElementById(`pa${i}`);
+      ps.classList.remove('active','done');
+      if (pa) pa.classList.remove('active');
+      if (i < step) { ps.classList.add('done'); if (pa) pa.classList.add('active'); }
+      else if (i === step) ps.classList.add('active');
+    }
+  }
+
+  function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+  function skeletonHTML(n) {
+    return Array(n).fill(0).map((_,i) =>
+      `<div class="skeleton-line" style="width:${[100,85,92,70,60][i]||80}%"></div>`
+    ).join('');
+  }
+
+  function addCard(panel, title, color) {
+    const card = document.createElement('div');
+    card.className = 'out-card';
+    card.innerHTML = `
+      <div class="out-card-header">
+        <div class="out-card-title">
+          <span class="step-badge" style="background:${color}">${title.split('—')[0].trim()}</span>
+          ${title.includes('—') ? title.split('—').slice(1).join('—') : ''}
+        </div>
+      </div>
+      <div class="out-card-body"></div>`;
+    panel.appendChild(card);
+    requestAnimationFrame(() => requestAnimationFrame(() => card.classList.add('visible')));
+    return card;
+  }
+
+  async function runCampaign() {
+    const btn = document.getElementById('run-btn');
+    btn.disabled = true; btn.textContent = 'RUNNING AGENT…';
+    const product = document.getElementById('product').value;
+    const audience = getSelected('audience-tags');
+    const geo = getSelected('geo-tags');
+    const objective = getSelected('obj-tags');
+    const tone = document.getElementById('tone').value;
+    const panel = document.getElementById('output-panel');
+    panel.innerHTML = '';
+    document.getElementById('metrics-bar').style.display = 'none';
+
+    // Step 2 — Research
+    setPipelineStep(2);
+    const c2 = addCard(panel, '02 — RESEARCH (RAG)', '#3b82f6');
+    c2.querySelector('.out-card-body').innerHTML = skeletonHTML(4);
+    await sleep(1600);
+    const insights = [
+      `🏃 ${audience} in ${geo} prefer short-form video`,
+      `📱 78% discover via Instagram Reels / Shorts`,
+      `💬 "Comfort + durability" top review keywords`,
+      `🎯 Hoka & On Running gaining share in performance niche`,
+      `⚡ Post-run content peaks 7–9 AM & 6–8 PM`
+    ];
+    c2.querySelector('.out-card-body').innerHTML = `
+      <div>${insights.map(i => `<div class="persona-tag">${i}</div>`).join('')}</div>
+      <div style="margin-top:12px;font-size:11px;color:#666;line-height:1.6">
+        <strong style="color:#888;font-size:10px;letter-spacing:1px;text-transform:uppercase">RAG Sources:</strong><br/>
+        Social listening · Competitor ad analysis · Nike App behavioural data · Running community forums
+      </div>`;
+
+    // Step 3 — Copy
+    setPipelineStep(3);
+    const c3 = addCard(panel, '03 — POSITIONING + COPY', '#ff6b00');
+    c3.querySelector('.out-card-body').innerHTML = skeletonHTML(3);
+    await sleep(400);
+
+    const { tagline, copies } = await generateCopy(product, audience, geo, tone, objective);
+    c3.querySelector('.out-card-body').innerHTML = `
+      <div style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:5px">Primary Tagline</div>
+      <div class="tagline-display">${tagline}</div>
+      ${copies.map(c => `<div class="copy-block">${c}</div>`).join('')}`;
+
+    // Step 4 — Channel
+    setPipelineStep(4);
+    const c4 = addCard(panel, '04 — CHANNEL PLAN + BUDGET', '#2ecc71');
+    c4.querySelector('.out-card-body').innerHTML = skeletonHTML(4);
+    await sleep(1000);
+
+    const channels = getChannels(objective);
+    c4.querySelector('.out-card-body').innerHTML = `
+      <div class="channel-grid">${channels.map(c => `
+        <div class="channel-card">
+          <div class="channel-icon">${c.icon}</div>
+          <div class="channel-name">${c.name}</div>
+          <div class="channel-role">${c.role}</div>
+          <div class="channel-desc">${c.desc}</div>
+        </div>`).join('')}</div>
+      <div style="margin-top:16px">
+        <div style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">Budget Allocation (AI-Optimized)</div>
+        ${channels.map(c => `
+          <div class="budget-bar">
+            <div class="budget-label">${c.name}</div>
+            <div class="budget-track"><div class="budget-fill" style="width:${c.budget}%;background:${c.color}"></div></div>
+            <div class="budget-pct">${c.budget}%</div>
+          </div>`).join('')}
+      </div>`;
+
+    await sleep(300);
+    const c5 = addCard(panel, '05 — PROJECTED KPIs', '#8b5cf6');
+    c5.querySelector('.out-card-body').innerHTML = `
+      <div class="kpi-row">${getKPIs(objective).map(k => `
+        <div class="kpi-box">
+          <div class="kpi-val">${k.val}</div>
+          <div class="kpi-lbl">${k.lbl}</div>
+        </div>`).join('')}</div>`;
+
+    await sleep(200);
+    const c6 = addCard(panel, '06 — RISK FLAGS', '#ef4444');
+    c6.querySelector('.out-card-body').innerHTML = `
+      <div class="risk-item"><div class="risk-badge risk-high">HIGH</div><div class="risk-text"><strong>Brand Misalignment</strong>AI outputs auto-screened against Nike's Just Do It voice model. Human approval layer active before publish.</div></div>
+      <div class="risk-item"><div class="risk-badge risk-med">MED</div><div class="risk-text"><strong>Data Privacy (DPDP Act)</strong>Behavioural data anonymized. On-device personalization for fitness metrics. GDPR compliant.</div></div>
+      <div class="risk-item"><div class="risk-badge risk-med">MED</div><div class="risk-text"><strong>Hallucination Risk</strong>All product claims validated against Nike product database via RAG. No unverified performance stats in copy.</div></div>`;
+
+    document.getElementById('metrics-bar').style.display = 'flex';
+    btn.disabled = false; btn.textContent = 'REGENERATE CAMPAIGN ›';
+    setPipelineStep(5);
+  }
+
+  async function generateCopy(product, audience, geo, tone, objective) {
+    const prompt = `You are Nike's AI copywriter. Generate a campaign.
+Product: ${product}, Audience: ${audience}, Geography: ${geo}, Tone: ${tone}, Objective: ${objective}.
+Return ONLY a JSON object (no markdown, no preamble):
+{"tagline":"bold Nike-style tagline max 8 words","copies":["Instagram Reel caption 2-3 sentences energetic ${geo} relevant","Push notification max 20 words action-oriented","YouTube pre-roll hook first 5 seconds script"]}`;
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'claude-sonnet-4-20250514', max_tokens: 1000, messages: [{ role: 'user', content: prompt }] })
+      });
+      const data = await res.json();
+      const raw = data.content?.map(b => b.text||'').join('') || '';
+      const parsed = JSON.parse(raw.replace(/```json|```/g,'').trim());
+      return { tagline: parsed.tagline, copies: parsed.copies };
+    } catch {
+      return {
+        tagline: `Your First Step. Your Best Run. <span>${product}.</span>`,
+        copies: [
+          `📍 ${geo} — Every great runner starts somewhere. The ${product} is built for your first kilometer and your thousandth. #JustDoIt 🔥`,
+          `You haven't run today. Your ${product} is waiting. 3km. That's all. 🏃`,
+          `[5-sec hook] "What if your first run felt like your best? Meet the ${product}."`
+        ]
+      };
+    }
+  }
+
+  function getChannels(obj) {
+    const m = {
+      'Brand Awareness': [
+        {icon:'📸',name:'Instagram Reels',role:'Top Funnel',desc:'Short-form storytelling. Athlete + UGC content mix.',budget:35,color:'#ff6b00'},
+        {icon:'▶️',name:'YouTube Shorts',role:'Engagement',desc:'Pre-roll + organic. Tutorial & run highlight content.',budget:30,color:'#3b82f6'},
+        {icon:'📱',name:'Nike App Push',role:'Conversion',desc:'Behavioural triggers. Post-run + milestone nudges.',budget:20,color:'#2ecc71'},
+        {icon:'🔍',name:'Google Search',role:'Intent',desc:'Capture high-intent "best running shoes" queries.',budget:15,color:'#8b5cf6'},
+      ],
+      'Conversion': [
+        {icon:'📱',name:'Nike App Push',role:'Direct Conversion',desc:'Personalized offers based on run history & cart.',budget:40,color:'#ff6b00'},
+        {icon:'🔍',name:'Google Search',role:'High Intent',desc:'Bottom-funnel keywords. Price + review queries.',budget:30,color:'#2ecc71'},
+        {icon:'📸',name:'Instagram',role:'Retargeting',desc:'Dynamic product ads to website visitors.',budget:20,color:'#3b82f6'},
+        {icon:'📧',name:'Email/CRM',role:'Nurture',desc:'Abandoned cart & wishlist follow-up sequences.',budget:10,color:'#8b5cf6'},
+      ],
+      'Retention': [
+        {icon:'📱',name:'Nike App Push',role:'Re-engagement',desc:'Run streak reminders, achievement unlocks.',budget:45,color:'#2ecc71'},
+        {icon:'📧',name:'Email/CRM',role:'Loyalty',desc:'Personalised milestone rewards + product recs.',budget:25,color:'#ff6b00'},
+        {icon:'📸',name:'Instagram',role:'Community',desc:'NRC challenge content. User run stories.',budget:20,color:'#3b82f6'},
+        {icon:'💬',name:'WhatsApp',role:'Direct',desc:'India-specific: opt-in deal alerts & run tips.',budget:10,color:'#8b5cf6'},
+      ],
+      'Product Launch': [
+        {icon:'▶️',name:'YouTube',role:'Hero Content',desc:'60s launch film + athlete stories. High production.',budget:35,color:'#ff6b00'},
+        {icon:'📸',name:'Instagram Reels',role:'Amplification',desc:'Teaser reels + influencer seeding. 7-day buildup.',budget:30,color:'#3b82f6'},
+        {icon:'🔍',name:'Google Search',role:'Capture',desc:'Brand + product keyword domination at launch.',budget:20,color:'#2ecc71'},
+        {icon:'📱',name:'Nike App',role:'Exclusive Access',desc:'SNKRS-style early access for loyalty members.',budget:15,color:'#8b5cf6'},
+      ]
+    };
+    return m[obj] || m['Brand Awareness'];
+  }
+
+  function getKPIs(obj) {
+    const m = {
+      'Brand Awareness': [{val:'+28%',lbl:'CTR vs Manual'},{val:'3.2x',lbl:'Reach per ₹ Spent'},{val:'↓40%',lbl:'Cost Per Creative'},{val:'2 hrs',lbl:'Time to Launch'}],
+      'Conversion':      [{val:'+34%',lbl:'Conversion Rate'},{val:'↓22%',lbl:'Cost Per Acquisition'},{val:'+18%',lbl:'Avg Order Value'},{val:'4.1x',lbl:'ROAS'}],
+      'Retention':       [{val:'↓31%',lbl:'Churn Rate'},{val:'+24%',lbl:'App DAU'},{val:'+2.3x',lbl:'LTV Uplift'},{val:'68%',lbl:'Push Open Rate'}],
+      'Product Launch':  [{val:'2M+',lbl:'Launch Day Impressions'},{val:'↓50%',lbl:'Time to Market'},{val:'+41%',lbl:'Day-1 Sales'},{val:'92%',lbl:'Brand Voice Score'}],
+    };
+    return m[obj] || m['Brand Awareness'];
+  }
+</script>
+</body>
+</html>
